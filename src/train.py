@@ -93,8 +93,11 @@ def beta_vae_loss(recon_x, x, mu, log_var, beta=1.0):
     return recon_loss + beta * kl_loss
 
 
-def train_one_model(input_dim, hidden, lr, max_epochs, train_loader, val_loader, **kwargs):
+def train_one_model(train_loader, val_loader, **kwargs):
     """Train our BetaVAE"""
+
+    max_epochs = kwargs.pop("max_epochs", 20)
+    lr = kwargs.pop("lr", 10**(-2))
     optimizer_name = kwargs.pop("optimizer_name", "adam")
     momentum = kwargs.pop("momentum", 0.9)
     scheduler_name = kwargs.pop("scheduler_name", None)
@@ -173,7 +176,7 @@ def train_one_model(input_dim, hidden, lr, max_epochs, train_loader, val_loader,
 
         # intermediate outputs
         if verbose and (epoch % LOG_EVERY == 0 or epoch == 1 or epoch == max_epochs):
-            print(f"[{hidden} | lr={lr:.0e} | epoch {epoch:>3}/{max_epochs}] "
+            print(f"[lr={lr:.0e} | epoch {epoch:>3}/{max_epochs}] "
                   f"train={train_loss:.6f}  val={val_loss:.6f}")
 
         # track best (by val)
@@ -189,7 +192,6 @@ def train_one_model(input_dim, hidden, lr, max_epochs, train_loader, val_loader,
     
     result = {
         "batch_size_train": n_train_batches,
-        "hidden": hidden,
         "lr": lr,
         "max_epochs": max_epochs,
         "optimizer": optimizer_name,
